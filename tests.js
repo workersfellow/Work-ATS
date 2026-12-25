@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const s=require('./screening.js');
+const rows=[['Full Name\n(Nama Lengkap)','Please List Your Skills\n(Keterampilan)','Languages you speak and your proficiency level','Total Work Experience','Consent'],['Alya','Excel, reporting','Mandarin','2 years','Yes'],['Raka','Excellent','Mandarin','6 months','Yes'],['Private person','Excel','Mandarin','3','No']];
+const cs=s.importCSV(rows),rules=s.parseQualifications('Skills: Excel | Spreadsheet\nLanguages: Mandarin\nExperience: 1');
+const rs=s.run(cs,rules);
+assert.equal(rs[0].status,'Priority review');assert.equal(rs[0].score,3);assert.equal(rs[1].score,1);assert.equal(rs[2].status,'Consent unclear');assert.equal(rs[2].candidate.name,'Candidate 4');
+assert.equal(s.containsTerm('Excellent','Excel'),false);
+assert.equal(s.years('1 year 6 months'),1.5);assert.equal(s.years('1–3 years'),null);
+assert.throws(()=>s.parseQualifications('Gender: Female'));
+assert.throws(()=>s.parseQualifications('Optional: Excel'));
+assert.equal(s.run([cs[0]],s.parseQualifications('CV: inventory'))[0].status,'CV needs review');
+assert.equal(s.parseSpreadsheet('https://docs.google.com/spreadsheets/d/abcdefghijklmnop12345678/edit'),'abcdefghijklmnop12345678');
+assert.equal(s.columnName(26),'AA');assert.deepEqual(s.parseCSV('Name,Skill\r\nAlice,"Excel, HR"'),[['Name','Skill'],['Alice','Excel, HR']]);
+console.log('All 13 assertions passed.');
